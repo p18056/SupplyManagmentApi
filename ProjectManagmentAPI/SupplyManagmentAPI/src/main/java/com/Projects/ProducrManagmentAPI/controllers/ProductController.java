@@ -8,84 +8,60 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.Projects.ProducrManagmentAPI.DtoObjects.ProductDto;
 import com.Projects.ProducrManagmentAPI.models.Product;
+import com.Projects.ProducrManagmentAPI.reposetory.ProductRepo;
 
 
 @RestController 
 public class ProductController {
 
     @GetMapping("/products")
-    public List<Product> Products()
-    {
-        Product product = new Product();
-        product.setName("Laptop");
-        product.setCategory("Computer");
-        product.setDescription("Very good laptop !!!");
-        product.setPrice(500.0);
-        List<Product> products = new ArrayList<>();
-        products.add(product);
-        return products;
+    public List<ProductDto> Products()
+    {   
+        ProductRepo repo = new ProductRepo();
+        List<Product> products = repo.getProducts();
+        List<ProductDto> productDtos = new ArrayList<ProductDto>();
+        for(Product product: products)
+        {
+            productDtos.add(new ProductDto(product));
+        }
+        return productDtos;
     }
 
     @GetMapping("products/{id}")
-    public Product getProduct(int id)
+    public ProductDto getProduct(@PathVariable int id)
     {   
-        return new Product();
+        ProductRepo repo = new ProductRepo();
+        return new ProductDto(repo.getProduct(id));
     }
     
-    public void createProduct(Product product)
+    @PostMapping("createproduct")
+    public void createProduct(@RequestBody Product product)
     {   
-        Configuration config = new Configuration();
-		config.addAnnotatedClass(Product.class);
-		config.configure();
-        SessionFactory factory = config.buildSessionFactory();
-		Session session = factory.openSession();
-		Transaction transaction = session.beginTransaction();
-        try
-        {   
-            if(session.find(Product.class,product.getId()) != null)
-            {
-                session.persist(product);
-		        transaction.commit();
-            }
-        }
-        catch(Exception e)
-        {
-
-        }
+        ProductRepo repo =  new ProductRepo();
+        repo.addProduct(product);
     }
 
-    public void updateProduct(Product product)
+    @PostMapping("updateproduct")
+    public void updateProduct(@RequestBody Product product)
     {   
-        Configuration config = new Configuration();
-		config.addAnnotatedClass(Product.class);
-		config.configure();
-        SessionFactory factory = config.buildSessionFactory();
-		Session session = factory.openSession();
-		Transaction transaction = session.beginTransaction();
-        session.persist(product);
-		transaction.commit();
+        ProductRepo repo =  new ProductRepo();
+        repo.updateProduct(product);
     }
-
-    public void deleteProduct(int id)
+    @PostMapping("deleteproduct")
+    public void deleteProduct(@PathVariable int id)
     {
-        Configuration config = new Configuration();
-		config.addAnnotatedClass(Product.class);
-		config.configure();
-        SessionFactory factory = config.buildSessionFactory();
-		Session session = factory.openSession();
-		Transaction transaction = session.beginTransaction();
-        try{
-            Product product = session.find(Product.class, id);
-            session.remove(product);
-        }
-        catch(Exception e)
-        {
-
-        }
-		transaction.commit();
+        ProductRepo repo =  new ProductRepo();
+        Product product = repo.getProduct(id);
+        repo.DeleteProduct(product);
     }
 }

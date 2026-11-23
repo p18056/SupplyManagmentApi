@@ -1,5 +1,7 @@
 package com.Projects.ProducrManagmentAPI.models;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -47,6 +49,19 @@ public class User {
     }
     public void setHashedPassword(String hashedPassword) {
         this.hashedPassword = hashedPassword;
+    }
+
+    public void setHashedPasswordFromPassword(String password)
+    {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
+        this.setHashedPassword(encoder.encode(password));
+    }
+
+    public boolean verifyPassword(String password)
+    {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
+        var givenHashedPassword = encoder.encode(password);
+        return(hashedPassword.equals(givenHashedPassword));
     }
 
 }

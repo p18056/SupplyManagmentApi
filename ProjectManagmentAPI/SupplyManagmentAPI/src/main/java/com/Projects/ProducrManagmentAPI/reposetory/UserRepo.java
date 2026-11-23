@@ -36,6 +36,22 @@ public class UserRepo {
         return users;
     }
 
+    public User getUser(String email)
+    {
+        Session session = factory.openSession();
+        User user;
+        try{
+            user = session.find(User.class, email);
+        }
+        catch(Exception e)
+        {
+            user = new User();
+        }
+        session.close();
+        return user;
+
+    }
+
     public void addUser(User user)
     {   
         Session session = factory.openSession();

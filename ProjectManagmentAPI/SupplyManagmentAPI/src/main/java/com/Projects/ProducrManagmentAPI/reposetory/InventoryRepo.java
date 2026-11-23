@@ -76,7 +76,7 @@ public class InventoryRepo {
                 {   
                     long millis = System.currentTimeMillis();
                     Date today = new java.sql.Date(millis);
-                    var selectedInventoryQuantity = session.createQuery("SELECT quantity FROM inventory as inv WHERE inv.product_id = :product_id and inv.expire_date > :today",double.class)
+                    List<Double> selectedInventoryQuantity = session.createQuery("SELECT quantity FROM inventory as inv WHERE inv.product_id = :product_id and inv.expire_date > :today",double.class)
                     .setParameter("product_id", productId)
                     .setParameter("today",today)
                     .getResultList();

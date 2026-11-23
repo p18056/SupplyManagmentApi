@@ -19,8 +19,8 @@ public class ProductManagmentAPIApplication {
 	public static void main(String[] args) {
 		ConfigurableApplicationContext context =SpringApplication.run(ProductManagmentAPIApplication.class, args);
 		TestService service =  new TestService();
-		service.addUsers();
-		service.addProducts();
+		//service.addUsers();
+		//service.addProducts();
 
 	}
 
