@@ -13,55 +13,51 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.Projects.ProducrManagmentAPI.DtoObjects.ProductDto;
 import com.Projects.ProducrManagmentAPI.models.Product;
 import com.Projects.ProducrManagmentAPI.reposetory.ProductRepo;
+import com.Projects.ProducrManagmentAPI.services.ProductService;
 
 
 @RestController 
+@RequestMapping ("/products")
 public class ProductController {
 
-    @GetMapping("/products")
+    @GetMapping("/getproducts")
     public List<ProductDto> Products()
     {   
-        ProductRepo repo = new ProductRepo();
-        List<Product> products = repo.getProducts();
-        List<ProductDto> productDtos = new ArrayList<ProductDto>();
-        for(Product product: products)
-        {
-            productDtos.add(new ProductDto(product));
-        }
-        return productDtos;
+        ProductService service = new ProductService();
+        return service.getProducts();
     }
 
-    @GetMapping("products/{id}")
+    @GetMapping("getproducts/{id}")
     public ProductDto getProduct(@PathVariable int id)
     {   
-        ProductRepo repo = new ProductRepo();
-        return new ProductDto(repo.getProduct(id));
+        ProductService service = new ProductService();
+        return service.getProduct(id);
     }
     
     @PostMapping("createproduct")
     public void createProduct(@RequestBody Product product)
     {   
-        ProductRepo repo =  new ProductRepo();
-        repo.addProduct(product);
+        ProductService service = new ProductService();
+        service.addProduct(product);
     }
 
     @PostMapping("updateproduct")
     public void updateProduct(@RequestBody Product product)
     {   
-        ProductRepo repo =  new ProductRepo();
-        repo.updateProduct(product);
+        ProductService service = new ProductService();
+        service.updateProduct(product);
     }
     @PostMapping("deleteproduct")
     public void deleteProduct(@PathVariable int id)
     {
-        ProductRepo repo =  new ProductRepo();
-        Product product = repo.getProduct(id);
-        repo.DeleteProduct(product);
+        ProductService service = new ProductService();
+        service.deleteProduct(id);
     }
 }

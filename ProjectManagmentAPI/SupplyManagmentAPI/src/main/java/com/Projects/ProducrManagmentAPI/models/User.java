@@ -60,8 +60,7 @@ public class User {
     public boolean verifyPassword(String password)
     {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
-        var givenHashedPassword = encoder.encode(password);
-        return(hashedPassword.equals(givenHashedPassword));
+        return(encoder.matches(password, this.getHashedPassword()));
     }
 
 }
