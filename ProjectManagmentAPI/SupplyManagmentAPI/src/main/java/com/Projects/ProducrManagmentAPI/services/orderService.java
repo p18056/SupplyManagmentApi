@@ -30,9 +30,14 @@ public class orderService {
     private SessionFactory factory;
     private Queue<Order> orderQueue;
     private BlockingQueue<Order> currentOrder;
+    private OrderRepo orderRepo;
+    private InventoryRepo inventoryRepo;
 
-    public orderService()
+    public orderService(Configuration config,Queue<Order> orderQueue,BlockingQueue<Order> currentOrder, SessionFactory factory, OrderRepo orderRepo,InventoryRepo inventoryRepo)
     {
+        this.config = config;
+        this.factory = factory;
+        this.orderRepo = orderRepo;
         config = new Configuration();
         config.addAnnotatedClass(InventoryItem.class);
         config.addAnnotatedClass(RecipieIngredients.class);
@@ -63,7 +68,6 @@ public class orderService {
             for (RecipieIngredients ingredients: recipie.getRecipieIngredients()) 
             {   
                 boolean avalableProducts = true;
-                InventoryRepo inventoryRepo =  new InventoryRepo();
                 if (inventoryRepo.getProductQuantity(ingredients.getProduct().getId()) < ingredients.getQuantity())
                 {
                     avalableProducts = false;
@@ -100,21 +104,19 @@ public class orderService {
 
     private void executeOrder(Order order)
     {   
-        Session session = factory.openSession();
+        //Session session = factory.openSession();
         Recipie recipie = order.getRecipie();
         List<RecipieIngredients> ingredients = recipie.getRecipieIngredients();
         for(RecipieIngredients ingredient: ingredients)
         {
             orderIngredient(ingredient.getProduct().getId(),ingredient.getQuantity());
         }
-        OrderRepo orderRepo = new OrderRepo(); 
         orderRepo.addOrder(order);
     }
     
     private void orderIngredient(int productId, double quantity)
     {
-        InventoryRepo inventoryrepo = new InventoryRepo();
-        List<InventoryItem> inventory = inventoryrepo.getInventoryItems(productId);
+        List<InventoryItem> inventory = inventoryRepo.getInventoryItems(productId);
         var remeiningQuantity = quantity;
         for(InventoryItem item: inventory)
         {   
@@ -131,7 +133,7 @@ public class orderService {
                 item.setQuantity(0);
             }
         }
-        inventoryrepo.updateInventory(inventory);
+        inventoryRepo.updateInventory(inventory);
 
     }
 

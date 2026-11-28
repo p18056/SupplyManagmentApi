@@ -25,6 +25,13 @@ public class AuthService {
     @Value("${jwt.expiration}")
     private long expiration;
 
+    private UserRepo userRepo;
+
+    public AuthService(UserRepo userRepo)
+    {
+        this.userRepo = userRepo;
+    }
+
     private SecretKey getSigningKey()
     {
     byte[] keyBytes = Decoders.BASE64.decode(secret);
@@ -75,7 +82,6 @@ public class AuthService {
         try
         {
             String email = claims.get("email", String.class);
-            UserRepo userRepo = new UserRepo();
             User user = userRepo.getUser(email);
             return user;
         }

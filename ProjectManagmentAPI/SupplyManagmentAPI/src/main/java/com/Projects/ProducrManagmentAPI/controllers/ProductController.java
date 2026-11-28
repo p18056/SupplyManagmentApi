@@ -27,37 +27,39 @@ import com.Projects.ProducrManagmentAPI.services.ProductService;
 @RequestMapping ("/products")
 public class ProductController {
 
+    private ProductService service;
+
+    public ProductController(ProductService productService)
+    {
+        this.service = productService;
+    }
+
     @GetMapping("/getproducts")
     public List<ProductDto> Products()
     {   
-        ProductService service = new ProductService();
         return service.getProducts();
     }
 
     @GetMapping("getproducts/{id}")
     public ProductDto getProduct(@PathVariable int id)
     {   
-        ProductService service = new ProductService();
         return service.getProduct(id);
     }
     
     @PostMapping("createproduct")
     public void createProduct(@RequestBody Product product)
     {   
-        ProductService service = new ProductService();
         service.addProduct(product);
     }
 
     @PostMapping("updateproduct")
     public void updateProduct(@RequestBody Product product)
     {   
-        ProductService service = new ProductService();
         service.updateProduct(product);
     }
     @PostMapping("deleteproduct")
     public void deleteProduct(@PathVariable int id)
     {
-        ProductService service = new ProductService();
         service.deleteProduct(id);
     }
 }

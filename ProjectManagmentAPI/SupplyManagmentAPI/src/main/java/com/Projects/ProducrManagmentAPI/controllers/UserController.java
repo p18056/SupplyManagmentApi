@@ -26,25 +26,28 @@ import com.Projects.ProducrManagmentAPI.services.UserService;
 @RequestMapping("/users")
 public class UserController {
 
+    private UserService service;
+
+    public UserController(UserService userService)
+    {
+        this.service = userService;
+    }
+
     @GetMapping("/getusers")
     public List<UserDto> getAllUsers()
     {   
-        UserService service = new UserService();
         return service.getAllUsers();
     }
 
     @GetMapping("/getusers/{email}")
     public UserDto getUser(@PathVariable String email)
     {   
-        UserService service =  new UserService();
         return  new UserDto(service.getUser(email));
-
     }
 
     @PostMapping("createuser")
     public void createUser(User user)
     {   
-        UserService service =  new UserService();
         service.addUser(user);
 
     }
@@ -52,7 +55,6 @@ public class UserController {
     @PostMapping("updateuser")
     public void updateUser(User user)
     {   
-        UserService service =  new UserService();
         service.updateUser(user);
 
     }
@@ -60,7 +62,6 @@ public class UserController {
     @PostMapping("deleteuser")
     public void deleteUser(String email)
     {
-        UserService service =  new UserService();
         service.deleteUser(email);
     }
     

@@ -15,9 +15,15 @@ import com.Projects.ProducrManagmentAPI.reposetory.UserRepo;
 @Service 
 public class UserService {
 
+    UserRepo repo;
+
+    public UserService(UserRepo repo)
+    {
+        this.repo = repo;
+    }
+
     public List<UserDto> getAllUsers()
     {   
-        UserRepo repo = new UserRepo();
         List<User> users = repo.getUsers();
         List<UserDto> userDtos = new ArrayList<UserDto>();
         for(User user: users)
@@ -29,28 +35,24 @@ public class UserService {
 
     public User getUser(String email)
     {   
-        UserRepo repo = new UserRepo();
         return  repo.getUser(email);
 
     }
 
     public void addUser(User user)
     {   
-        UserRepo repo = new UserRepo();
         repo.addUser(user);
 
     }
 
     public void updateUser(User user)
     {   
-        UserRepo repo = new UserRepo();
         repo.updateUser(user);
 
     }
 
     public void deleteUser(String email)
     {   
-        UserRepo repo = new UserRepo();
         User user = repo.getUser(email);
         repo.DeleteUser(user);
     }

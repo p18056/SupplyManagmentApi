@@ -17,17 +17,22 @@ import com.Projects.ProducrManagmentAPI.services.UserService;
 public class AuthController {
 
     private AuthService authService;
+    private UserService userService;
 
-    public AuthController(AuthService authService)
+    public AuthController(AuthService authService, UserService userService)
     {
         this.authService = authService;
+        this.userService = userService;
+    }
+    {
+        this.authService = authService;
+        this.userService = userService;
     }
 
     @PostMapping ("register/{email}/{username}/{age}/{password}/{repeatpassword}")
     public ResponseEntity<String> Register(@PathVariable("email") String email,@PathVariable("username") String username, @PathVariable("age") int age, @PathVariable("password") String password, @PathVariable("repeatpassword") String repeatPassword )
     {
-        UserService service = new UserService();
-        User user =  service.getUser(email);
+        User user =  userService.getUser(email);
         if( user != null) return new ResponseEntity<String>("User already exists", HttpStatus.BAD_REQUEST);
         else if(!password.equals(repeatPassword)) return new ResponseEntity<String>("Passwords do not match", HttpStatus.FORBIDDEN);
         else{
@@ -38,7 +43,7 @@ public class AuthController {
                 user1.setAge(age);
                 user1.setRole("User");
                 user1.setHashedPasswordFromPassword(password);
-                service.addUser(user1);
+                userService.addUser(user1);
                 return new ResponseEntity<String>("User created successfully", HttpStatus.CREATED);
             }
             catch(Exception e)
@@ -51,7 +56,6 @@ public class AuthController {
     @PostMapping("login/{email}/{password}")
     public ResponseEntity<String> Login(@PathVariable("email") String email,@PathVariable("password") String password)
     {
-        UserService userService = new UserService();
         User user =  userService.getUser(email);
         if(user == null) return new ResponseEntity<String>("Email or password is incorrect", HttpStatus.NOT_FOUND);
         else if(user.verifyPassword(password)) return new ResponseEntity<String>(authService.createUserToken(user), HttpStatus.OK);

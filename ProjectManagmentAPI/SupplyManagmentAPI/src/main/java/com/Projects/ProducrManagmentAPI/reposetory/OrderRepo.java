@@ -24,15 +24,16 @@ public class OrderRepo {
     public SessionFactory factory;
 
 
-    public OrderRepo()
+    public OrderRepo(Configuration config, SessionFactory factory)
     {   
-        config = new Configuration();
-        config.addAnnotatedClass(InventoryItem.class);
-        config.addAnnotatedClass(Recipie.class);
-        config.addAnnotatedClass(RecipieIngredients.class);
-        config.addAnnotatedClass(Product.class);
-		config.configure();
-        factory = config.buildSessionFactory();
+        this.config = config;
+        this.factory = factory;
+        this.config.addAnnotatedClass(InventoryItem.class);
+        this.config.addAnnotatedClass(Recipie.class);
+        this.config.addAnnotatedClass(RecipieIngredients.class);
+        this.config.addAnnotatedClass(Product.class);
+		this.config.configure();
+        this.factory = this.config.buildSessionFactory();
     }
     
     public void addOrder(Order order)

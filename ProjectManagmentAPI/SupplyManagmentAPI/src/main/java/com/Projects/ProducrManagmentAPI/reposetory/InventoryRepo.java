@@ -18,19 +18,22 @@ import com.Projects.ProducrManagmentAPI.models.RecipieIngredients;
 @Repository 
 public class InventoryRepo {
 
-    public Configuration config;
-    public SessionFactory factory;
+    private Configuration config;
+    private SessionFactory factory;
+    private  ProductRepo productRepo;
 
 
-    public InventoryRepo()
+    public InventoryRepo(Configuration config, SessionFactory factory, ProductRepo productRepo)
     {
-        config = new Configuration();
-        config.addAnnotatedClass(Recipie.class);
-        config.addAnnotatedClass(RecipieIngredients.class);
-        config.addAnnotatedClass(Product.class);
-        config.addAnnotatedClass(InventoryItem.class);
-		config.configure();
-        factory = config.buildSessionFactory();
+        this.config = config;
+        this.factory = factory;
+        this.productRepo = productRepo;
+        this.config.addAnnotatedClass(Recipie.class);
+        this.config.addAnnotatedClass(RecipieIngredients.class);
+        this.config.addAnnotatedClass(Product.class);
+        this.config.addAnnotatedClass(InventoryItem.class);
+		this.config.configure();
+        this.factory = this.config.buildSessionFactory();
     }
 
     public InventoryItem inventoryItem(InventoryItemId inventoryItemId)
@@ -70,7 +73,7 @@ public class InventoryRepo {
     public double getProductQuantity(int productId)
     {   
         Session session = factory.openSession();
-        Product product = new ProductRepo().getProduct(productId);
+        Product product = productRepo.getProduct(productId);
         try{
             if(product != null)
                 {   

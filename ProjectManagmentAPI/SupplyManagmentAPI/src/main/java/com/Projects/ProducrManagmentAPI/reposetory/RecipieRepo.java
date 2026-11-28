@@ -20,15 +20,16 @@ public class RecipieRepo {
     private SessionFactory factory;
 
 
-    public RecipieRepo()
+    public RecipieRepo(Configuration config, SessionFactory factory)
     {
-        config = new Configuration();
-        config.addAnnotatedClass(InventoryItem.class);
-        config.addAnnotatedClass(RecipieIngredients.class);
-        config.addAnnotatedClass(Product.class);
-        config.addAnnotatedClass(Recipie.class);
-		config.configure();
-        factory = config.buildSessionFactory();
+        this.config = config;
+        this.factory = factory;
+        this.config.addAnnotatedClass(InventoryItem.class);
+        this.config.addAnnotatedClass(RecipieIngredients.class);
+        this.config.addAnnotatedClass(Product.class);
+        this.config.addAnnotatedClass(Recipie.class);
+		this.config.configure();
+        this.factory = this.config.buildSessionFactory();
 
     }
 

@@ -19,12 +19,13 @@ public class UserRepo {
     private Configuration config;
     private SessionFactory factory;
 
-    public UserRepo()
+    public UserRepo(Configuration config, SessionFactory factory)
     {
-        config = new Configuration();
-        config.addAnnotatedClass(User.class);
-		config.configure();
-        factory = config.buildSessionFactory();
+        this.config = config;
+        this.factory = factory;
+        this.config.addAnnotatedClass(User.class);
+		this.config.configure();
+        this.factory = this.config.buildSessionFactory();
 
     }
 
