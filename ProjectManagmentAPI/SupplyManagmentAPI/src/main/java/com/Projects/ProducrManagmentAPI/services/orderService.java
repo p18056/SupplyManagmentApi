@@ -23,31 +23,29 @@ import com.Projects.ProducrManagmentAPI.models.RecipieIngredients;
 import com.Projects.ProducrManagmentAPI.reposetory.InventoryRepo;
 import com.Projects.ProducrManagmentAPI.reposetory.OrderRepo;
 
-@Service
+@Service    
 public class orderService { 
 
     private Configuration config;
     private SessionFactory factory;
     private Queue<Order> orderQueue;
-    private BlockingQueue<Order> currentOrder;
+    private static BlockingQueue<Order> currentOrder = new LinkedBlockingQueue<Order>(1);
+    private static boolean orderIsExecuting = false;
     private OrderRepo orderRepo;
     private InventoryRepo inventoryRepo;
 
-    public orderService(Configuration config,Queue<Order> orderQueue,BlockingQueue<Order> currentOrder, SessionFactory factory, OrderRepo orderRepo,InventoryRepo inventoryRepo)
+    public orderService(Configuration config,Queue<Order> orderQueue, SessionFactory factory, OrderRepo orderRepo,InventoryRepo inventoryRepo)
     {
         this.config = config;
         this.factory = factory;
         this.orderRepo = orderRepo;
-        config = new Configuration();
-        config.addAnnotatedClass(InventoryItem.class);
-        config.addAnnotatedClass(RecipieIngredients.class);
-        config.addAnnotatedClass(Product.class);
-		config.addAnnotatedClass(Recipie.class);
-        config.addAnnotatedClass(Order.class);
-		config.configure();
-        factory = config.buildSessionFactory();
-        orderQueue = new ArrayDeque<Order>();
-        currentOrder = new LinkedBlockingQueue<Order>(1);
+        this.config.addAnnotatedClass(InventoryItem.class);
+        this.config.addAnnotatedClass(RecipieIngredients.class);
+        this.config.addAnnotatedClass(Product.class);
+		this.config.addAnnotatedClass(Recipie.class);
+        this.config.addAnnotatedClass(Order.class);
+		this.config.configure();
+        this.orderQueue = new ArrayDeque<Order>();
     }
 
     public void addOrder(Order order)
@@ -58,10 +56,12 @@ public class orderService {
         }while(currentOrder.size() > 0);
     }
     
-    public boolean executeOrder()
+    private boolean executeOrder()
     {   
+        if(orderIsExecuting) return false;
 		Session session = factory.openSession();
         Order order = currentOrder.peek();
+        orderIsExecuting = true;
         try{
 
             Recipie recipie = order.getRecipie();
@@ -91,6 +91,7 @@ public class orderService {
         }
         finally
         {   
+            orderIsExecuting = false;  
             try{
                 session.close();
             }
